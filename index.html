@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Meter Calc" />
+  <meta name="theme-color" content="#0f1b2d" />
+  <title>⚡ Electricity Unit Meter</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0f1b2d 0%, #1a2e4a 60%, #0e2233 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fff;
+      padding-bottom: 40px;
+    }
+
+    /* HEADER */
+    .header {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 18px 24px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+    }
+    .header-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f5a623, #e8541a);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .header-title { font-weight: 700; font-size: 16px; letter-spacing: 0.3px; }
+    .header-sub { color: #7fa8c9; font-size: 11px; margin-top: 2px; }
+
+    /* MAIN */
+    .main {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 20px 16px 0;
+    }
+
+    /* CARDS */
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      padding: 20px 18px;
+      margin-bottom: 16px;
+    }
+    .card-result {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 18px;
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      transition: background 0.3s, border 0.3s;
+    }
+    .card-result.active {
+      background: linear-gradient(135deg, rgba(79,195,247,0.1), rgba(129,199,132,0.07));
+      border-color: rgba(79,195,247,0.3);
+    }
+
+    .card-label {
+      color: #a8c4d8;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    /* INPUTS */
+    .field-label {
+      color: #7fa8c9;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 14px;
+      margin-bottom: 7px;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .input-row input {
+      flex: 1;
+      background: rgba(0,0,0,0.28);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 13px 14px;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    .input-row input:focus { border-color: rgba(255,255,255,0.35); }
+    .input-row input::placeholder { color: rgba(255,255,255,0.2); font-weight: 400; }
+    .unit-badge {
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 48px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* WATT HINT */
+    .watt-hint {
+      margin-top: 14px;
+      background: rgba(245,166,35,0.1);
+      border: 1px solid rgba(245,166,35,0.25);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #f5c842;
+      font-size: 13px;
+      display: none;
+    }
+    .watt-hint span { color: #7fa8c9; font-size: 11px; margin-left: 6px; }
+
+    /* RESULT ROWS */
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .result-row .rl { color: #7fa8c9; font-size: 13px; }
+    .result-row .rv {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .result-row .rv .num { font-weight: 800; letter-spacing: -1px; }
+    .result-row .rv .uunit { font-weight: 600; }
+    .divider { border-top: 1px solid rgba(255,255,255,0.07); margin: 14px 0; }
+
+    .formula-box {
+      margin-top: 14px;
+      background: rgba(0,0,0,0.22);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #7fa8c9;
+      line-height: 1.8;
+      display: none;
+    }
+    .formula-box span { color: #c9dde8; }
+
+    .empty-hint {
+      color: #4a6a82;
+      font-size: 13px;
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    /* PRESETS */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .preset-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 12px 8px;
+      color: #c9dde8;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s, transform 0.1s;
+      font-family: inherit;
+    }
+    .preset-btn:active { background: rgba(255,255,255,0.12); transform: scale(0.97); }
+    .preset-btn .pe { font-size: 18px; margin-bottom: 4px; }
+    .preset-btn .pn { font-weight: 700; font-size: 13px; }
+    .preset-btn .ps { color: #7fa8c9; font-size: 10px; margin-top: 3px; }
+
+    /* RESET */
+    .reset-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: #7fa8c9;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .reset-btn:active { background: rgba(255,255,255,0.12); }
+
+    /* INSTALL BANNER */
+    .install-banner {
+      background: rgba(79,195,247,0.1);
+      border: 1px solid rgba(79,195,247,0.2);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .install-banner .ib-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+    .install-banner .ib-text { font-size: 12px; color: #a8c4d8; line-height: 1.6; }
+    .install-banner .ib-text strong { color: #4fc3f7; }
+    .install-banner .ib-close {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: #4a6a82;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0 0 0 8px;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-icon">⚡</div>
+    <div>
+      <div class="header-title">Electricity Unit Meter</div>
+      <div class="header-sub">220V · Amperes → kWh</div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- INSTALL BANNER -->
+    <div class="install-banner" id="installBanner">
+      <div class="ib-icon">📲</div>
+      <div class="ib-text">
+        <strong>Add to Home Screen</strong><br>
+        Tap your browser's <strong>Share / Menu</strong> button → <strong>"Add to Home Screen"</strong> to install this as an app.
+      </div>
+      <button class="ib-close" onclick="document.getElementById('installBanner').style.display='none'">×</button>
+    </div>
+
+    <!-- INPUT CARD -->
+    <div class="card">
+      <div class="card-label">Enter Appliance Details</div>
+
+      <div class="field-label">Current (Amperes)</div>
+      <div class="input-row">
+        <input type="number" id="amps" placeholder="e.g. 5" min="0" step="any" oninput="calculate()" inputmode="decimal" />
+        <div class="unit-badge" style="background:rgba(245,166,35,0.15);border:1px solid rgba(245,166,35,0.3);color:#f5a623;">A</div>
+      </div>
+
+      <div class="field-label">Usage per Day (Hours)</div>
+      <div class="input-row">
+        <input type="number" id="hours" placeholder="e.g. 8" min="0" step="any" oninput="calculate()" inputmode="decimal" />
+        <div class="unit-badge" style="background:rgba(79,195,247,0.15);border:1px solid rgba(79,195,247,0.3);color:#4fc3f7;">hrs</div>
+      </div>
+
+      <div class="field-label">Number of Days</div>
+      <div class="input-row">
+        <input type="number" id="days" placeholder="e.g. 30" min="1" step="1" value="1" oninput="calculate()" inputmode="numeric" />
+        <div class="unit-badge" style="background:rgba(129,199,132,0.15);border:1px solid rgba(129,199,132,0.3);color:#81c784;">days</div>
+      </div>
+
+      <div class="watt-hint" id="wattHint">
+        ⚡ Appliance power: <strong id="wattVal">—</strong> Watts
+        <span id="wattEq"></span>
+      </div>
+    </div>
+
+    <!-- RESULT CARD -->
+    <div class="card-result" id="resultCard">
+      <div class="card-label">Consumption Result</div>
+
+      <div class="result-row">
+        <div class="rl">Per Day</div>
+        <div class="rv">
+          <span class="num" id="resDay" style="color:#4fc3f7;font-size:22px;">—</span>
+          <span class="uunit" style="color:rgba(79,195,247,0.6);font-size:11px;">kWh</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="result-row">
+        <div class="rl" id="totalLabel">Total (1 day)</div>
+        <div class="rv">
+          <span class="num" id="resTotal" style="color:#81c784;font-size:32px;">—</span>
+          <span class="uunit" style="color:rgba(129,199,132,0.6);font-size:13px;">Units</span>
+        </div>
+      </div>
+
+      <div class="formula-box" id="formulaBox">
+        📐 Formula: <span id="formulaText"></span><br>
+        🔌 1 Unit = 1 kWh (kilowatt-hour)
+      </div>
+
+      <div class="empty-hint" id="emptyHint">Enter amperes and hours above to see result</div>
+    </div>
+
+    <!-- QUICK PRESETS -->
+    <div class="card">
+      <div class="card-label">Quick Presets</div>
+      <div class="presets-grid">
+        <button class="preset-btn" onclick="setPreset(0.4,8)"><div class="pe">🌀</div><div class="pn">Fan</div><div class="ps">0.4A · 8h/day</div></button>
+        <button class="preset-btn" onclick="setPreset(6,8)"><div class="pe">❄️</div><div class="pn">AC (1 ton)</div><div class="ps">6A · 8h/day</div></button>
+        <button class="preset-btn" onclick="setPreset(0.05,6)"><div class="pe">💡</div><div class="pn">Bulb (LED)</div><div class="ps">0.05A · 6h/day</div></button>
+        <button class="preset-btn" onclick="setPreset(1.2,24)"><div class="pe">🧊</div><div class="pn">Fridge</div><div class="ps">1.2A · 24h/day</div></button>
+        <button class="preset-btn" onclick="setPreset(0.5,5)"><div class="pe">📺</div><div class="pn">TV (32")</div><div class="ps">0.5A · 5h/day</div></button>
+        <button class="preset-btn" onclick="setPreset(5,1)"><div class="pe">🔌</div><div class="pn">Iron</div><div class="ps">5A · 1h/day</div></button>
+      </div>
+    </div>
+
+    <!-- RESET -->
+    <button class="reset-btn" onclick="resetAll()">↺ &nbsp; Reset</button>
+
+  </div>
+
+  <script>
+    const VOLTAGE = 220;
+
+    function fmt(n) {
+      if (isNaN(n) || !isFinite(n)) return "—";
+      if (n === 0) return "0";
+      return n % 1 === 0 ? n.toFixed(0) : parseFloat(n.toFixed(4)).toString();
+    }
+
+    function calculate() {
+      const a = parseFloat(document.getElementById('amps').value);
+      const h = parseFloat(document.getElementById('hours').value);
+      const d = parseFloat(document.getElementById('days').value) || 1;
+
+      const valid = !isNaN(a) && !isNaN(h) && a > 0 && h > 0;
+      const watts = a * VOLTAGE;
+      const kwhDay = (watts * h) / 1000;
+      const kwhTotal = kwhDay * d;
+
+      // Watt hint
+      const wh = document.getElementById('wattHint');
+      if (!isNaN(a) && a > 0) {
+        wh.style.display = 'block';
+        document.getElementById('wattVal').textContent = fmt(watts);
+        document.getElementById('wattEq').textContent = `(${a}A × 220V)`;
+      } else {
+        wh.style.display = 'none';
+      }
+
+      // Result card
+      const rc = document.getElementById('resultCard');
+      const formulaBox = document.getElementById('formulaBox');
+      const emptyHint = document.getElementById('emptyHint');
+
+      if (valid) {
+        rc.classList.add('active');
+        document.getElementById('resDay').textContent = fmt(kwhDay);
+        document.getElementById('resTotal').textContent = fmt(kwhTotal);
+        document.getElementById('totalLabel').textContent = `Total (${d} day${d !== 1 ? 's' : ''})`;
+        document.getElementById('formulaText').textContent =
+          `(${a}A × 220V × ${h}h × ${d}d) ÷ 1000`;
+        formulaBox.style.display = 'block';
+        emptyHint.style.display = 'none';
+      } else {
+        rc.classList.remove('active');
+        document.getElementById('resDay').textContent = '—';
+        document.getElementById('resTotal').textContent = '—';
+        document.getElementById('totalLabel').textContent = 'Total (1 day)';
+        formulaBox.style.display = 'none';
+        emptyHint.style.display = 'block';
+      }
+    }
+
+    function setPreset(a, h) {
+      document.getElementById('amps').value = a;
+      document.getElementById('hours').value = h;
+      document.getElementById('days').value = 30;
+      calculate();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetAll() {
+      document.getElementById('amps').value = '';
+      document.getElementById('hours').value = '';
+      document.getElementById('days').value = '1';
+      calculate();
+    }
+  </script>
+
+</body>
+</html>
